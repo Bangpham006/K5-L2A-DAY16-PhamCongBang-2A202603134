@@ -230,10 +230,8 @@ Hai cách được so sánh trong cùng điều kiện: **cùng kho pool 140 ả
 
 | Thành viên | Vai trò gợi ý | Việc đã làm |
 |---|---|---|
-| TODO: điền tên | Nghiên cứu | Đọc tài liệu (COCO, MobileNetV3/SSDlite, CLIP, Uncertainty Meets Diversity), đặt giả thuyết H1/H2 |
-| TODO: điền tên | Dữ liệu & quyền | Lấy mẫu COCO, chia dev/pool, pHash, kiểm giấy phép từng ảnh, `data_manifest.csv` |
-| TODO: điền tên | Code PoC | Pipeline `src/00–05`: detect, CLIP, chốt biến thể trên dev, khoá danh sách |
-| TODO: điền tên | Kiểm chứng & báo cáo | `src/06–09`: xác minh, ablation, hình minh hoạ, README |
+| Phạm Công Bằng (`2A202603134`) | Nghiên cứu & Code PoC | Đọc tài liệu (COCO, MobileNetV3/SSDlite, CLIP, Uncertainty Meets Diversity), đặt giả thuyết H1/H2; triển khai pipeline `src/00–05` (detect, CLIP, chốt biến thể trên dev, khoá danh sách) |
+| Trần Quang Vinh (`2A202603054`) | Dữ liệu, quyền & Kiểm chứng | Lấy mẫu COCO, chia dev/pool, pHash, kiểm giấy phép từng ảnh (`data_manifest.csv`); chạy `src/06–09` (xác minh, ablation, hình minh hoạ, hoàn thiện README) |
 
 - **Bước demo:** chạy `python src/06_verify.py` để thấy hash khớp và tính lại 4/20 với 13/20. Sau đó mở `evidence/figures/PROPOSED-MISS_coco-000000292908.png` và giải thích ca sai (hard negative vệt nắng/bọt sóng, người duy nhất không phải người nhỏ).
 - **Thử thách bổ sung:** xem `evidence/extra/results.json`, gồm các mục `ablation` (5 biến thể), `baseline_multi_seed` (5 seed, 19,0% ± 6,6%) và `hypergeom_p_value_proposed` (< 0,00001).
