@@ -76,92 +76,63 @@ proposed,2,img-02,false,README.md
 
 Kết quả ví dụ: đối chứng 0/2, cách của nhóm 1/2, chênh lệch **+50 điểm phần trăm**.
 
-## Khung báo cáo nộp bài
-
-Điền nội dung thật dưới từng mục sau.
+## Báo cáo nộp bài
 
 ### Vấn đề và nghiên cứu
 
-- **Phạm vi:** detector SSDlite320-MobileNetV3 (torchvision, trọng số `COCO_V1`) bỏ sót người nhỏ (< 32×32 px). Mục tiêu: từ một kho ảnh **coi như chưa gán nhãn**, tìm được nhiều ảnh chứa đúng lỗi này hơn so với chọn ngẫu nhiên, cùng K = 20.
-- **Giả thuyết:**
-  - **H1 (uncertainty, slide 19):** khi detector bỏ sót người nhỏ, nó thường vẫn sinh ra các box `person` **nhỏ** có điểm **thấp hơn ngưỡng vận hành 0,30**. Ảnh có nhiều tín hiệu như vậy dễ chứa ca bỏ sót.
-  - **H2 (similarity, slide 16–18, 58):** ảnh trông giống các ảnh lỗi đã biết trong dev (cảnh rộng, người ở xa, đám đông…) dễ chứa cùng loại lỗi. Dùng CLIP để đo độ giống: `max` cosine tới các ảnh lỗi dev, và cosine tới câu mô tả văn bản.
-- **5 biến thể** dùng để chốt phương pháp trên dev: `V1_lowsmall`, `V2_clip_seed`, `V3_clip_text`, `V4_fuse_lowsmall_clipseed`, `V5_fuse_all`. Các bản kết hợp lấy trung bình percentile-rank.
-  - Luật chốt: lấy `hits@15` cao nhất trên dev. Nếu hoà thì chọn biến thể ít thành phần hơn, rồi theo thứ tự V1 → V5.
-- **Tài liệu đã đọc:**
-  - Lin et al., *Microsoft COCO: Common Objects in Context*, ECCV 2014. Bài này định nghĩa đối tượng "small" là có diện tích < 32².
-  - Howard et al., *Searching for MobileNetV3*, ICCV 2019, cùng tài liệu Torchvision về SSDlite320 [R26].
-  - Radford et al., *Learning Transferable Visual Models From Natural Language Supervision* (CLIP), ICML 2021 [R06].
-  - Wang & Zhao, *Uncertainty Meets Diversity*, CVPR 2025 [R03]. Đây là cơ sở để kết hợp tiêu chí bất định với tiêu chí tương đồng.
-- **Lý do chọn phương pháp:**
-  - Chạy được trên CPU và không cần huấn luyện.
-  - Score dưới ngưỡng là tín hiệu "gần bị phát hiện".
-  - CLIP nắm được bối cảnh như cảnh rộng hay đám đông ở xa.
-- **Kết quả chốt trên dev** (`data/work/locked_method.json`, `evidence/extra/dev_method_selection.csv`):
-  - Dev có **12/60** ảnh mang lỗi mục tiêu. Nếu chọn ngẫu nhiên, kỳ vọng hits@15 = 3,0.
-  - Dò lưới `lowsmall` cho kết quả tốt nhất ở `score_low=0.01, area_max=1024`, đạt 10/15. Đây là cấu hình đầu tiên trong số các cấu hình hoà nhau.
-  - Kết quả trên dev: V1 = **10/15**, V2 = 5/15, V3 = 7/15, V4 = 6/15, V5 = 9/15.
-  - Vậy **proposed = `V1_lowsmall`**, được khoá lúc `2026-11-30T05:10:40Z` (UTC).
+- **Bài toán:** Mô hình `SSDlite320-MobileNetV3` (torchvision, trọng số `COCO_V1`) thường bỏ sót người kích thước nhỏ (`< 32×32 px`). Nhóm cần tìm cách lọc ra các ảnh có khả năng chứa lỗi này từ một kho ảnh chưa có nhãn, sao cho tỷ lệ tìm trúng cao hơn chọn ngẫu nhiên với cùng ngân sách `K = 20`.
+- **Ý tưởng thử nghiệm:**
+  - **Hướng 1 (Uncertainty - `lowsmall`):** Khi mô hình bỏ sót người nhỏ, nó vẫn hay tạo ra các box `person` kích thước nhỏ nhưng điểm tin cậy thấp hơn ngưỡng `0,30`. Ảnh nào có nhiều box như vậy thì khả năng cao đang chứa người nhỏ bị sót.
+  - **Hướng 2 (Similarity - CLIP):** Ảnh có bối cảnh giống các ảnh lỗi mẫu trong tập `dev` (cảnh rộng, người đứng xa, đám đông) sẽ dễ lặp lại lỗi tương tự. Nhóm dùng CLIP để đo độ tương đồng cosine với ảnh lỗi mẫu và với câu mô tả văn bản.
+- **Các biến thể thử trên `dev`:** Nhóm thử 5 phương án `V1_lowsmall`, `V2_clip_seed`, `V3_clip_text`, `V4_fuse_lowsmall_clipseed`, `V5_fuse_all` (các bản kết hợp lấy trung bình percentile-rank). Quy tắc chọn là lấy `hits@15` cao nhất trên `dev`, nếu hòa thì ưu tiên phương án ít thành phần hơn.
+- **Tài liệu tham khảo:**
+  - *Microsoft COCO: Common Objects in Context* (Lin et al., ECCV 2014) — tham khảo định nghĩa đối tượng nhỏ (`diện tích < 32×32`).
+  - *Searching for MobileNetV3* (Howard et al., ICCV 2019) và tài liệu Torchvision `SSDlite320`.
+  - *CLIP* (Radford et al., ICML 2021) và *Uncertainty Meets Diversity* (Wang & Zhao, CVPR 2025) — cơ sở cho việc dùng embedding và kết hợp tín hiệu bất định.
+- **Kết quả chọn phương pháp trên `dev`** (`data/work/locked_method.json`, `evidence/extra/dev_method_selection.csv`):
+  - Tập `dev` có **12/60** ảnh bị lỗi mục tiêu (nếu chọn ngẫu nhiên `15` ảnh thì kỳ vọng trúng khoảng `3` ảnh).
+  - Sau khi thử các ngưỡng trên `dev`, `V1_lowsmall` (`score_low=0.01`, `area_max=1024`) đạt **10/15**, cao hơn `V2` (5/15), `V3` (7/15), `V4` (6/15) và `V5` (9/15).
+  - Nhóm chốt dùng **`V1_lowsmall`** làm phương pháp đề xuất (`proposed`).
 
 ### Dữ liệu và quyền sử dụng
 
-- **Lý do chọn dữ liệu:**
-  - COCO 2017 val có nhãn `person` chuẩn, nên phần "verified" được tính tự động và khách quan sau khi khoá danh sách.
-  - Ảnh nhỏ gọn, chạy được trên CPU.
-  - Trọng số detector được huấn luyện trên COCO **train**2017, không chứa ảnh val.
-- **Lấy mẫu và chia tập:**
-  - Lấy 200 ảnh ngẫu nhiên từ 5.000 ảnh val2017 với `seed=16`, **không dùng nhãn khi lấy**. Tải thành công 200/200.
-  - Chia ngẫu nhiên với `seed=16`: **60 ảnh dev** (được xem nhãn), **140 ảnh pool** (ẩn nhãn trong `data/hidden/` cho tới khi khoá danh sách) và **0 ảnh excluded**. Không có ảnh tải lỗi, không có giấy phép lạ, không có ảnh gần trùng.
-  - Mỗi ảnh COCO được coi là một cảnh riêng (`group_id=coco-img-<id>` trong manifest).
-  - Chống rò rỉ dev → pool bằng pHash: ảnh pool cách một ảnh dev ≤ 6 bit sẽ bị loại. Lần này không có cặp nào (`evidence/extra/near_duplicates_dev_pool.csv` chỉ có header).
-- **Quyền sử dụng:**
-  - Ảnh COCO là ảnh Flickr, mỗi ảnh có giấy phép CC riêng (cột `license_ref` trong `data_manifest.csv`). Nhãn COCO theo CC BY 4.0.
-  - Mục đích dùng: `lab-day16-giao-duc-phi-thuong-mai`.
-  - Ảnh có giấy phép **NoDerivs** được đánh `share_allowed=no` (**56/200** ảnh) và không dùng làm hình minh hoạ, vì ảnh vẽ box là bản phái sinh. 144 ảnh còn lại là `share_allowed=yes`.
-  - Hình minh hoạ từ ảnh ShareAlike vẫn giữ cùng giấy phép và ghi nguồn. Ảnh NonCommercial chỉ dùng trong lab phi thương mại.
-  - Không commit ảnh gốc: `data/` nằm trong `.gitignore`.
-- **Mô hình:**
-  - Mã torchvision theo giấy phép BSD-3-Clause. Trọng số SSDlite320 `COCO_V1` do torchvision phát hành, huấn luyện trên COCO train2017.
-  - open_clip theo giấy phép MIT. Trọng số OpenAI CLIP ViT-B/32 (MIT) được huấn luyện trên dữ liệu web của OpenAI.
-- **Giới hạn:**
-  - COCO không phải ảnh camera xe, nên kết quả không suy rộng sang hệ thống thực (slide 37).
-  - Kho chỉ có 140 ảnh, tỷ lệ lỗi toàn kho là 21/140.
+- **Nguồn dữ liệu:** Chọn 200 ảnh ngẫu nhiên từ `COCO 2017 val` (`seed=16`, không nhìn nhãn khi lấy mẫu). Lý do chọn là có sẵn nhãn `person` chuẩn để kiểm chứng khách quan sau khi chốt danh sách, ảnh nhẹ chạy được trên CPU và không trùng với tập `train2017` của trọng số `COCO_V1`.
+- **Cách chia tập:** Chia ngẫu nhiên với `seed=16` thành **60 ảnh `dev`** (được mở nhãn để thử phương pháp) và **140 ảnh `pool`** (tách nhãn riêng vào `data/hidden/`, chỉ mở để chấm điểm sau khi đã khóa danh sách). Mỗi ảnh coi như một cảnh độc lập (`group_id=coco-img-<id>`). Nhóm dùng pHash (ngưỡng `≤ 6` bit) kiểm tra trùng lặp giữa `dev` và `pool` nhưng không có cặp nào bị trùng (`excluded = 0`).
+- **Giấy phép & Quyền dùng:**
+  - Ảnh COCO lấy từ Flickr nên từng ảnh có giấy phép Creative Commons riêng (ghi rõ trong `data_manifest.csv`), nhãn COCO dùng theo `CC BY 4.0`. Mục đích sử dụng là `lab-day16-giao-duc-phi-thuong-mai`.
+  - Có **56/200** ảnh gắn giấy phép `NoDerivs` nên nhóm đánh dấu `share_allowed=no` và không dùng vẽ box minh họa. **144** ảnh còn lại (`share_allowed=yes`) mới được dùng làm hình minh họa và giữ nguyên nguồn/giấy phép gốc. Ảnh gốc trong `data/` không commit lên GitHub.
+- **Mô hình sử dụng:** `torchvision` (BSD-3-Clause) với trọng số `SSDlite320 COCO_V1`, và `open_clip` (MIT) với trọng số `OpenAI CLIP ViT-B/32`.
+- **Giới hạn dữ liệu:** Ảnh COCO là ảnh đời thường chứ không phải ảnh camera hành trình trên xe, nên chưa phản ánh hết điều kiện giao thông thực tế. Ngoài ra quy mô kho `pool` chỉ có 140 ảnh (21 ảnh lỗi).
 
 ### Cài đặt và chạy lại
 
-- **Phiên bản** (lấy từ `detections.json.meta`, `clip_meta.json`, `requirements.txt`):
-  - Python 3.11.6, torch 2.2.2, torchvision 0.17.2, open_clip_torch 3.3.0.
-  - numpy 1.26.4, scipy 1.17.1, pandas 3.0.6. Chạy trên CPU, macOS x86_64.
-- **Lệnh chạy:**
+- **Môi trường:** Python 3.11.6, `torch 2.2.2`, `torchvision 0.17.2`, `open_clip_torch 3.3.0`, `numpy 1.26.4`, `scipy 1.17.1`, `pandas 3.0.6` (chạy CPU trên macOS x86_64; lưu ý `torch 2.2.2` không tương thích `numpy >= 2` nên phải giữ `numpy 1.26.4` trong `requirements.txt`).
+- **Cách chạy toàn bộ pipeline:**
   ```bash
   python3 -m venv .venv && source .venv/bin/activate
   pip install -r requirements.txt
-  bash run_all.sh        # 00_download → 09_validate, log tại evidence/extra/run_log.txt
+  bash run_all.sh        # chạy từ 00_download đến 09_validate, log lưu tại evidence/extra/run_log.txt
   ```
-  > Lưu ý môi trường: trên Mac Intel, bản torch mới nhất có sẵn là 2.2.2, và bản này **không tương thích NumPy 2** (`RuntimeError: Numpy is not available`). Vì vậy đã cài `numpy<2` (1.26.4). `requirements.txt` đã được ghi đè bằng `pip freeze` sau khi chạy.
-- **Cấu hình:** `config.json`, gồm `seed=16`, `n_dev=60`, `k=20`, `k_dev=15`, `conf_thr=0.30`, `iou_thr=0.50`, `small_area_max=1024`, `phash_max_hamming=6`, CLIP `ViT-B-32`/`openai`.
-- **Bước demo chạy lại được:** `python src/06_verify.py`. Lệnh này kiểm SHA-256 của danh sách đã khoá (`evidence/extra/selection_lock.json`), sau đó mở nhãn pool và tính lại `evidence/selected.csv` và `evidence/extra/results.json` trong vài giây.
+- **Cấu hình chính (`config.json`):** `seed=16`, `n_dev=60`, `k=20`, `k_dev=15`, `conf_thr=0.30`, `iou_thr=0.50`, `small_area_max=1024`, `phash_max_hamming=6`, CLIP `ViT-B-32`/`openai`.
+- **Lệnh chạy lại nhanh khi demo:** `python src/06_verify.py` (kiểm tra hash SHA-256 của file khóa danh sách `evidence/extra/selection_lock.json`, mở nhãn `pool` và xuất lại `evidence/selected.csv` cùng `evidence/extra/results.json`).
 
 ### Đối chứng và kết quả
 
-Hai cách được so sánh trong cùng điều kiện: **cùng kho pool 140 ảnh**, **cùng K = 20**, cùng quy tắc xác minh, và danh sách được khoá trước khi mở nhãn. Đơn vị đếm là **ảnh**, mẫu số là K = 20.
+Cả hai cách đều chạy trên cùng kho `pool` 140 ảnh, cùng ngân sách `K = 20` ảnh, cùng quy tắc chấm và danh sách được khóa trước khi mở nhãn:
 
-| Cách | Ảnh có lỗi mục tiêu / K | Tỷ lệ |
+| Phương pháp | Số ảnh chứa lỗi / K | Tỷ lệ trúng |
 |---|---|---|
-| Baseline: ngẫu nhiên, seed 16 | 4/20 | 20,0% |
-| Proposed: `V1_lowsmall` (score_low=0.01, area_max=1024), chốt trên dev | 13/20 | 65,0% |
-| Tỷ lệ lỗi toàn kho (tham chiếu) | 21/140 | 15,0% |
+| Baseline (chọn ngẫu nhiên, `seed=16`) | 4/20 | 20,0% |
+| Proposed (`V1_lowsmall`, `score_low=0.01`, `area_max=1024`) | 13/20 | 65,0% |
+| Tỷ lệ lỗi thực tế trong toàn kho `pool` | 21/140 | 15,0% |
 
-- **Chênh lệch:** **+45,0 điểm phần trăm**. Proposed cao gấp **3,25 lần** baseline.
-- **p-value hypergeometric một phía:** đây là xác suất để 20 ảnh chọn ngẫu nhiên từ kho (N=140, M=21) chứa ≥ 13 ảnh lỗi. `results.json` ghi `0.0` vì đã làm tròn 5 chữ số, nghĩa là **p < 0,00001**. Tính đúng công thức `hypergeom.sf(12, 140, 21, 20)` cho ≈ 1,4 × 10⁻⁸.
-- **Các số liệu khác:**
-  - Hai danh sách trùng nhau 3 ảnh.
-  - Tổng số người nhỏ bị bỏ sót trong các ảnh được chọn: baseline 35, proposed 59.
-- **Bằng chứng phụ (bonus):**
-  - Baseline chạy với 5 seed (16–20) được số ảnh lỗi lần lượt 4, 2, 4, 3, 6 trên 20. Tỷ lệ trung bình **19,0% ± 6,6%** (độ lệch chuẩn tổng thể).
-  - **Ablation 5 biến thể trên pool.** Proposed đã được chốt trên dev **trước** khi chạy pool; bảng này chỉ để phân tích, không dùng để chọn lại phương pháp.
+- **So sánh:** Cách đề xuất tìm trúng nhiều hơn **+45,0 điểm phần trăm** (gấp **3,25 lần** so với chọn ngẫu nhiên), xác suất ngẫu nhiên đạt được mức này rất thấp (`p < 0,00001`).
+- Hai danh sách chỉ trùng nhau 3 ảnh. Tổng số người nhỏ bị bỏ sót trong 20 ảnh được chọn: `baseline` có 35 người, `proposed` có 59 người.
+- **Thử nghiệm mở rộng:**
+  - Chạy `baseline` qua 5 seed (`16–20`) thu được lần lượt `4, 2, 4, 3, 6` ảnh lỗi trên 20 ảnh (trung bình **19,0% ± 6,6%**).
+  - Kiểm tra cả 5 biến thể trên `pool` để đối chiếu xu hướng (không dùng để chọn lại):
 
-    | Biến thể | Ảnh lỗi / K trên pool | Tỷ lệ | hits@15 trên dev |
+    | Biến thể | Ảnh lỗi / K trên `pool` | Tỷ lệ | `hits@15` trên `dev` |
     |---|---|---|---|
     | `V1_lowsmall` (proposed) | 13/20 | 65% | 10/15 |
     | `V2_clip_seed` | 6/20 | 30% | 5/15 |
@@ -169,69 +140,49 @@ Hai cách được so sánh trong cùng điều kiện: **cùng kho pool 140 ả
     | `V4_fuse_lowsmall_clipseed` | 9/20 | 45% | 6/15 |
     | `V5_fuse_all` | 10/20 | 50% | 9/15 |
 
-    Nhận xét: tín hiệu uncertainty (H1) mạnh hơn hẳn similarity bằng CLIP (H2). Ghép CLIP vào làm loãng tín hiệu `lowsmall`, kết quả trên dev và pool cùng xu hướng này.
-  - Bảng chọn biến thể trên dev: `evidence/extra/dev_method_selection.csv`.
-- **Đường dẫn bằng chứng:**
-  - `evidence/selected.csv`
-  - `evidence/extra/verification_details.csv`
-  - `evidence/extra/selection_locked.csv` và `evidence/extra/selection_lock.json` (SHA-256 và thời điểm khoá)
-  - `evidence/extra/ablation_locked.csv`
-  - `evidence/extra/results.json`
-  - `evidence/extra/run_log.txt`
-  - `evidence/figures/results_bar.png`
+    Kết quả cho thấy tín hiệu uncertainty (`lowsmall`) hiệu quả hơn hẳn dùng CLIP trên bài toán người nhỏ; khi ghép thêm CLIP vào thì tín hiệu bị loãng nên tỷ lệ trúng giảm xuống.
+- **File bằng chứng:** `evidence/selected.csv`, `evidence/extra/verification_details.csv`, `evidence/extra/selection_locked.csv`, `evidence/extra/selection_lock.json`, `evidence/extra/ablation_locked.csv`, `evidence/extra/results.json`, `evidence/extra/run_log.txt`, `evidence/figures/results_bar.png`.
 
 ![Kết quả baseline và proposed](evidence/figures/results_bar.png)
 
-**Ảnh minh hoạ.** Chú giải màu: đỏ = người nhỏ bị bỏ sót, xanh lá = người nhỏ được phát hiện, xanh dương = dự đoán ≥ 0,30, cam = ứng viên nhỏ điểm thấp. Tất cả đều là ảnh `share_allowed=yes`.
+**Ảnh minh họa** *(đỏ = người nhỏ bị sót, xanh lá = người nhỏ phát hiện đúng, xanh dương = dự đoán `≥ 0,30`, cam = box nhỏ điểm thấp; đều là ảnh `share_allowed=yes`)*:
 
 ![PROPOSED-HIT coco-000000007511](evidence/figures/PROPOSED-HIT_coco-000000007511.png)
-*PROPOSED-HIT, hạng 1, `coco-000000007511`: bãi biển với 12 người nhỏ, cả 12 đều bị bỏ sót. Giấy phép CC BY-SA 2.0. Nguồn: http://farm1.staticflickr.com/51/173980729_349afaca85_z.jpg*
+*PROPOSED-HIT (hạng 1, `coco-000000007511`): bãi biển có 12 người nhỏ bị bỏ sót. Giấy phép CC BY-SA 2.0. Nguồn: http://farm1.staticflickr.com/51/173980729_349afaca85_z.jpg*
 
 ![PROPOSED-HIT coco-000000292225](evidence/figures/PROPOSED-HIT_coco-000000292225.png)
-*PROPOSED-HIT, hạng 3, `coco-000000292225`: 1 người nhỏ ở xa, bị bỏ sót. Giấy phép CC BY 2.0. Nguồn: http://farm3.staticflickr.com/2481/3863153706_214a8c8682_z.jpg*
+*PROPOSED-HIT (hạng 3, `coco-000000292225`): 1 người nhỏ ở xa bị bỏ sót. Giấy phép CC BY 2.0. Nguồn: http://farm3.staticflickr.com/2481/3863153706_214a8c8682_z.jpg*
 
 ![PROPOSED-MISS coco-000000292908](evidence/figures/PROPOSED-MISS_coco-000000292908.png)
-*PROPOSED-MISS, hạng 5, `coco-000000292908`: người lướt sóng ngược sáng, không phải người nhỏ. Giấy phép CC BY 2.0. Nguồn: http://farm6.staticflickr.com/5060/5530326316_1ae963ae28_z.jpg*
+*PROPOSED-MISS (hạng 5, `coco-000000292908`): người lướt sóng ngược sáng, không phải người nhỏ. Giấy phép CC BY 2.0. Nguồn: http://farm6.staticflickr.com/5060/5530326316_1ae963ae28_z.jpg*
 
 ![BASELINE-HIT coco-000000282037](evidence/figures/BASELINE-HIT_coco-000000282037.png)
-*BASELINE-HIT, `coco-000000282037`: 10 người nhỏ bị bỏ sót. Giấy phép CC BY-NC 2.0. Nguồn: http://farm9.staticflickr.com/8301/7742601288_016a746af3_z.jpg*
+*BASELINE-HIT (`coco-000000282037`): 10 người nhỏ bị bỏ sót. Giấy phép CC BY-NC 2.0. Nguồn: http://farm9.staticflickr.com/8301/7742601288_016a746af3_z.jpg*
 
 ![BASELINE-MISS coco-000000383921](evidence/figures/BASELINE-MISS_coco-000000383921.png)
-*BASELINE-MISS, `coco-000000383921`. Giấy phép CC BY-NC-SA 2.0. Nguồn: http://farm8.staticflickr.com/7380/9143656781_25bfc18ac1_z.jpg*
+*BASELINE-MISS (`coco-000000383921`). Giấy phép CC BY-NC-SA 2.0. Nguồn: http://farm8.staticflickr.com/7380/9143656781_25bfc18ac1_z.jpg*
 
-### Phân tích lỗi và bước tiếp theo
+### Phân tích lỗi và hướng tiếp theo
 
-**Ca sai đã phân tích.** Proposed chọn nhầm 7 trên 20 ảnh, ở các hạng 4, 5, 14, 15, 16, 17 và 18 (xem `verification_details.csv`).
-
-- **`PROPOSED-MISS_coco-000000292908` (hạng 5):** ảnh người lướt sóng ngược sáng lúc hoàng hôn.
-  - Nhãn COCO có đúng 1 người, nhưng box của người này ≥ 32×32 nên **không tính là người nhỏ**. Vì vậy ảnh không có lỗi mục tiêu (dù detector cũng không đưa ra dự đoán nào ≥ 0,30).
-  - Ảnh vẫn được xếp hạng cao vì detector sinh ra **rất nhiều box `person` nhỏ điểm thấp** (màu cam) trên vệt nắng và bọt sóng. Đây là **hard negative** (slide 15): kết cấu lặp, độ tương phản cao bị nhận nhầm thành người nhỏ ở xa.
-- **Hạng 14–18:** cả 5 ảnh đều **không có người nào** trong nhãn COCO. Điểm `lowsmall` đến hoàn toàn từ dự đoán sai (FP) trên nền.
-- **Hạng 4 (`coco-000000109992`):** ảnh chỉ có 1 người cỡ lớn và người này đã được phát hiện. Các box nhỏ điểm thấp là FP.
-
-**Giới hạn:**
-
-- IoU 0,5 rất khắt khe với box chỉ vài pixel, nên một phần "bỏ sót" có thể là dự đoán lệch vài pixel.
-- Nhãn COCO có thể thiếu người rất nhỏ, khiến một số ảnh bị tính là `false` oan.
-- K = 20 và kho 140 ảnh là nhỏ, khoảng tin cậy của tỷ lệ rộng. Ví dụ 13/20 có khoảng Wilson 95% vào khoảng 43–82%.
-- Proposed và bước xác minh dùng **cùng một detector**. Đây là đặc trưng của khai thác lỗi theo mô hình, không phải rò rỉ nhãn: nhãn pool chỉ được mở sau khi khoá SHA-256.
-- Khi nạp CLIP, open_clip cảnh báo *QuickGELU mismatch*: cấu hình `ViT-B-32` dùng GELU thường, trong khi trọng số `openai` được huấn luyện với QuickGELU. Điều này có thể làm embedding CLIP kém đi một chút, khiến V2–V5 bị đánh giá thấp. Proposed `V1` không dùng CLIP nên không bị ảnh hưởng. Theo giao thức, cấu hình **không được đổi sau khi đã xem kết quả pool**.
-- Bài này **chỉ chứng minh khả năng chọn dữ liệu** (tỷ lệ tìm đúng), **không** tuyên bố tăng recall sau huấn luyện (slide 51).
-
-**Bước tiếp theo:**
-
-- Thêm tín hiệu bất đồng giữa 2 detector (ví dụ Faster R-CNN) để lọc các FP nền như vệt nắng hay bọt sóng.
-- Lọc gần trùng trong danh sách đã chọn để tăng độ đa dạng.
-- Ở vòng thử nghiệm mới (chốt trước trên dev), dùng `ViT-B-32-quickgelu` cho đúng trọng số CLIP.
-- Thử trên ảnh giao thông (BDD100K/KITTI) sau khi kiểm quyền.
-- Gán nhãn các ảnh đã chọn, huấn luyện lại, rồi đo recall người nhỏ trên một tập test độc lập (chưa làm trong lab này).
+- **Phân tích các ca chọn nhầm:** `Proposed` chọn nhầm `7/20` ảnh (hạng 4, 5, 14, 15, 16, 17, 18 trong `verification_details.csv`):
+  - **Ảnh hạng 5 (`coco-000000292908`):** Ảnh người lướt sóng ngược sáng. Nhãn gốc có 1 người nhưng kích thước box `≥ 32×32` nên không tính là người nhỏ. Ảnh vẫn lọt top 5 vì vệt nắng và bọt sóng tạo ra nhiều box `person` nhỏ điểm thấp (hard negative).
+  - **Ảnh hạng 14–18:** Cả 5 ảnh đều không có người trong nhãn COCO, các box nhỏ điểm thấp đều là nhận nhầm trên nền (false positive).
+  - **Ảnh hạng 4 (`coco-000000109992`):** Chỉ có 1 người cỡ lớn đã được phát hiện đúng, các box nhỏ còn lại là nhiễu nền.
+- **Hạn chế hiện tại:**
+  - Ngưỡng `IoU = 0,50` khá chặt với các box chỉ vài pixel (lệch nhẹ vài pixel đã bị tính là sót), và nhãn gốc COCO đôi khi cũng bỏ sót người quá nhỏ.
+  - Kích thước `K = 20` và `pool = 140` ảnh còn nhỏ nên kết quả mang tính thử nghiệm PoC.
+  - Khi chạy `open_clip` có cảnh báo *QuickGELU mismatch* do cấu hình `ViT-B-32` mặc định dùng GELU thường trong khi trọng số `openai` dùng QuickGELU, có thể làm giảm nhẹ chất lượng embedding của `V2–V5`. Tuy nhiên `V1_lowsmall` không dùng CLIP nên không bị ảnh hưởng.
+  - Thử nghiệm này mới đánh giá khả năng **chọn đúng ảnh lỗi**, chưa thực hiện bước gán nhãn và huấn luyện lại để đo recall sau train.
+- **Hướng làm tiếp:**
+  - Kết hợp thêm một detector khác (như Faster R-CNN) để lọc bớt các false positive nền như bọt sóng hay vệt nắng.
+  - Lọc ảnh gần trùng trong danh sách chọn để tăng độ đa dạng, đổi sang `ViT-B-32-quickgelu` ở lần thử nghiệm sau, và thử trên bộ dữ liệu giao thông (`BDD100K`/`KITTI`).
 
 ### Demo và đóng góp
 
-| Thành viên | Vai trò gợi ý | Việc đã làm |
+| Thành viên | Vai trò | Công việc thực hiện |
 |---|---|---|
-| Phạm Công Bằng (`2A202603134`) | Nghiên cứu & Code PoC | Đọc tài liệu (COCO, MobileNetV3/SSDlite, CLIP, Uncertainty Meets Diversity), đặt giả thuyết H1/H2; triển khai pipeline `src/00–05` (detect, CLIP, chốt biến thể trên dev, khoá danh sách) |
-| Trần Quang Vinh (`2A202603054`) | Dữ liệu, quyền & Kiểm chứng | Lấy mẫu COCO, chia dev/pool, pHash, kiểm giấy phép từng ảnh (`data_manifest.csv`); chạy `src/06–09` (xác minh, ablation, hình minh hoạ, hoàn thiện README) |
+| Phạm Công Bằng (`2A202603134`) | Nghiên cứu & Code PoC | Đọc tài liệu tham khảo, đặt giả thuyết; viết và chạy pipeline `src/00–05` (tải dữ liệu, chạy detector/CLIP, chọn phương pháp trên `dev`, khóa danh sách) |
+| Trần Quang Vinh (`2A202603054`) | Dữ liệu, quyền & Kiểm chứng | Kiểm tra giấy phép từng ảnh (`data_manifest.csv`), lọc pHash, chia tập `dev/pool`; chạy `src/06–09` (xác minh, thử nghiệm mở rộng, xuất ảnh minh họa, viết báo cáo) |
 
-- **Bước demo:** chạy `python src/06_verify.py` để thấy hash khớp và tính lại 4/20 với 13/20. Sau đó mở `evidence/figures/PROPOSED-MISS_coco-000000292908.png` và giải thích ca sai (hard negative vệt nắng/bọt sóng, người duy nhất không phải người nhỏ).
-- **Thử thách bổ sung:** xem `evidence/extra/results.json`, gồm các mục `ablation` (5 biến thể), `baseline_multi_seed` (5 seed, 19,0% ± 6,6%) và `hypergeom_p_value_proposed` (< 0,00001).
+- **Demo nhanh:** Chạy `python src/06_verify.py` để kiểm tra lại hash khóa danh sách và tính lại kết quả `4/20` vs `13/20`, sau đó mở `evidence/figures/PROPOSED-MISS_coco-000000292908.png` để giải thích ca hard negative.
+- **Phần mở rộng:** Kết quả `ablation` 5 biến thể, `baseline` 5 seed (`19,0% ± 6,6%`) và `p-value` được lưu trong `evidence/extra/results.json`.
