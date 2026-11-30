@@ -1,0 +1,15 @@
+variant,score_low,area_max,dev_hits,k_dev
+V1_lowsmall_grid,0.01,1024,10,15
+V1_lowsmall_grid,0.01,2304,10,15
+V1_lowsmall_grid,0.01,4096,9,15
+V1_lowsmall_grid,0.05,1024,10,15
+V1_lowsmall_grid,0.05,2304,10,15
+V1_lowsmall_grid,0.05,4096,9,15
+V1_lowsmall_grid,0.1,1024,10,15
+V1_lowsmall_grid,0.1,2304,10,15
+V1_lowsmall_grid,0.1,4096,10,15
+V1_lowsmall,0.01,1024,10,15
+V2_clip_seed,0.01,1024,5,15
+V3_clip_text,0.01,1024,7,15
+V4_fuse_lowsmall_clipseed,0.01,1024,6,15
+V5_fuse_all,0.01,1024,9,15

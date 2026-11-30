@@ -1,0 +1,7 @@
+{
+  "selection_locked.csv": "8ca9cd2d4fe7f984ef053192ca7958cae319f230839609c4bac1a5fb8408bd8c",
+  "ablation_locked.csv": "8481f1f3b84995e86ebcf29e0d7d3392fecf37e98aea6d19712dd93e716ba01f",
+  "proposed_variant": "V1_lowsmall",
+  "locked_at_utc": "2026-11-30T05:10:41.272766Z",
+  "note": "Danh sách được khoá TRƯỚC khi mở nhãn pool (data/hidden/pool_gt.json)."
+}

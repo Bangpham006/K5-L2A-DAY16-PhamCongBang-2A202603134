@@ -1,0 +1,22 @@
+{
+  "schema": "day16-codex-v1",
+  "group_id": "PhamCongBang-2A202603134",
+  "track": "A",
+  "status": "completed",
+  "protocol": {
+    "pool": "coco2017-val-seed16-pool140",
+    "evaluation_unit": "image",
+    "baseline": {
+      "name": "Lấy mẫu ngẫu nhiên đều từ kho ứng viên",
+      "seed": 16
+    },
+    "proposed": {
+      "name": "Xếp hạng theo detection người nhỏ có điểm dưới ngưỡng vận hành (uncertainty) (V1_lowsmall, chốt trên dev)",
+      "seed": null
+    },
+    "split_rule": "Lấy ngẫu nhiên 200 ảnh COCO val2017 (seed 16, không dùng nhãn). Chia ngẫu nhiên 60 ảnh dev (mở nhãn để chọn phương pháp và lấy ảnh lỗi mẫu) và 140 ảnh kho ứng viên (ẩn nhãn tới khi khoá danh sách). Mỗi ảnh COCO là một cảnh riêng; ảnh kho có pHash cách ảnh dev <= 6 bit bị loại (excluded).",
+    "verification_rule": "Khoá danh sách bằng SHA-256 (evidence/extra/selection_lock.json) rồi mới mở nhãn gốc COCO của kho. Đối chiếu nhãn person (iscrowd=0) với dự đoán ssdlite320_mobilenet_v3_large (SSDLite320_MobileNet_V3_Large_Weights.COCO_V1, torchvision 0.17.2); khớp tham lam một-một. Ngưỡng tin cậy 0.30 và IoU 0.50.",
+    "k": 20,
+    "target_failure": "Ảnh có ít nhất một người nhỏ (nhãn COCO person, iscrowd=0, diện tích bbox < 32x32 = 1024 px² theo ảnh gốc) mà detector ssdlite320_mobilenet_v3_large COCO_V1 bỏ sót: không có dự đoán person score >= 0.30 nào khớp với IoU >= 0.50."
+  }
+}

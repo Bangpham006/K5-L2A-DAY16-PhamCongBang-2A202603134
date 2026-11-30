@@ -1,0 +1,37 @@
+[
+  {
+    "file": "evidence/figures/PROPOSED-HIT_coco-000000007511.png",
+    "sample_id": "coco-000000007511",
+    "tag": "PROPOSED-HIT",
+    "license": "Attribution-ShareAlike License",
+    "source": "http://farm1.staticflickr.com/51/173980729_349afaca85_z.jpg"
+  },
+  {
+    "file": "evidence/figures/PROPOSED-HIT_coco-000000292225.png",
+    "sample_id": "coco-000000292225",
+    "tag": "PROPOSED-HIT",
+    "license": "Attribution License",
+    "source": "http://farm3.staticflickr.com/2481/3863153706_214a8c8682_z.jpg"
+  },
+  {
+    "file": "evidence/figures/PROPOSED-MISS_coco-000000292908.png",
+    "sample_id": "coco-000000292908",
+    "tag": "PROPOSED-MISS",
+    "license": "Attribution License",
+    "source": "http://farm6.staticflickr.com/5060/5530326316_1ae963ae28_z.jpg"
+  },
+  {
+    "file": "evidence/figures/BASELINE-HIT_coco-000000282037.png",
+    "sample_id": "coco-000000282037",
+    "tag": "BASELINE-HIT",
+    "license": "Attribution-NonCommercial License",
+    "source": "http://farm9.staticflickr.com/8301/7742601288_016a746af3_z.jpg"
+  },
+  {
+    "file": "evidence/figures/BASELINE-MISS_coco-000000383921.png",
+    "sample_id": "coco-000000383921",
+    "tag": "BASELINE-MISS",
+    "license": "Attribution-NonCommercial-ShareAlike License",
+    "source": "http://farm8.staticflickr.com/7380/9143656781_25bfc18ac1_z.jpg"
+  }
+]

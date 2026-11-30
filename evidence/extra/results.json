@@ -1,0 +1,73 @@
+{
+  "k": 20,
+  "pool_size": 140,
+  "pool_prevalence": {
+    "num": 21,
+    "den": 140,
+    "rate": 0.15
+  },
+  "baseline": {
+    "hits": 4,
+    "k": 20,
+    "rate": 0.2
+  },
+  "proposed": {
+    "hits": 13,
+    "k": 20,
+    "rate": 0.65,
+    "variant": "V1_lowsmall"
+  },
+  "diff_pp": 45.0,
+  "ratio": 3.25,
+  "hypergeom_p_value_proposed": 0.0,
+  "overlap_baseline_proposed": 3,
+  "baseline_multi_seed": {
+    "seeds": [
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "hits": [
+      4,
+      2,
+      4,
+      3,
+      6
+    ],
+    "mean_rate": 0.19,
+    "std_rate": 0.0663
+  },
+  "ablation": {
+    "V1_lowsmall": {
+      "hits": 13,
+      "k": 20,
+      "rate": 0.65
+    },
+    "V2_clip_seed": {
+      "hits": 6,
+      "k": 20,
+      "rate": 0.3
+    },
+    "V3_clip_text": {
+      "hits": 6,
+      "k": 20,
+      "rate": 0.3
+    },
+    "V4_fuse_lowsmall_clipseed": {
+      "hits": 9,
+      "k": 20,
+      "rate": 0.45
+    },
+    "V5_fuse_all": {
+      "hits": 10,
+      "k": 20,
+      "rate": 0.5
+    }
+  },
+  "small_people_total_in_selected": {
+    "baseline": 35,
+    "proposed": 59
+  }
+}
